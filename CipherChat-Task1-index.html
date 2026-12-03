@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherChat | پیام‌رسان امن با رمزنگاری سرتاسری</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --bg-input: #1f2937;
+            --border-color: #374151;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.9rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-num {
+            background: var(--accent);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .mono {
+            font-family: 'Courier New', Courier, monospace;
+            direction: ltr;
+            text-align: left;
+            font-size: 0.82rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 95px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #042f2e;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #263142;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: #2563eb;
+        }
+
+        .cipher-box {
+            background: #060911;
+            border: 1px dashed #374151;
+            border-radius: 10px;
+            padding: 0.85rem;
+            word-break: break-all;
+            min-height: 75px;
+            color: #34d399;
+            position: relative;
+        }
+
+        .status-box {
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .status-success {
+            display: block;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #a7f3d0;
+        }
+
+        .status-error {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+        }
+
+        .decrypted-text {
+            margin-top: 0.5rem;
+            padding: 0.7rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #042f2e;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge">🔒 رمزنگاری سرتاسری AES-GCM 256-Bit</div>
+        <h1>پیام‌رسان امنیتی CipherChat</h1>
+        <p>پیام‌های شما پیش از ارسال در مرورگر رمزنگاری می‌شوند و تنها با کلید اختصاصی کاربر قابل رمزگشایی هستند.</p>
+    </header>
+
+    <div class="grid">
+        <!-- ستون فرستنده -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="step-num">۱</span>
+                    فرستنده (رمزنگاری پیام)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>کلید اختصاصی رمزنگاری (Secret Key):</label>
+                <div class="input-row">
+                    <input type="text" id="senderKey" class="mono" placeholder="کلید امنیتی تولید یا وارد کنید...">
+                    <button type="button" class="btn-secondary" onclick="generateSecretKey()">🔑 تولید کلید</button>
+                    <button type="button" class="btn-secondary" onclick="copyText('senderKey', 'کلید کپی شد!')">کپی</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>متن پیام محرمانه:</label>
+                <textarea id="plainMessage" placeholder="پیام خود را اینجا بنویسید... مثلاً: رمز گاوصندوق ۴۸۲۹ است."></textarea>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="encryptMessage()">
+                🔐 رمزنگاری و ارسال به کانال امن
+            </button>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label>خروجی رمزنگاری‌شده (غیرقابل خواندن برای سرور):</label>
+                    <button type="button" class="btn-secondary" style="padding: 0.25rem 0.6rem; font-size:0.75rem;" onclick="copyCipher()">کپی متن رمزشده</button>
+                </div>
+                <div id="cipherOutput" class="cipher-box mono">هنوز پیامی رمزنگاری نشده است...</div>
+            </div>
+        </section>
+
+        <!-- ستون گیرنده -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="step-num" style="background: var(--primary); color: #042f2e;">۲</span>
+                    گیرنده (بازگشایی پیام با کلید)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>متن رمزنگاری‌شده دریافتی (Ciphertext):</label>
+                <textarea id="receiverCipher" class="mono" placeholder="متن رمزنگاری‌شده را اینجا قرار دهید..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>کلید کاربر برای باز کردن قفل پیام:</label>
+                <input type="text" id="receiverKey" class="mono" placeholder="کلید اختصاصی را وارد کنید...">
+            </div>
+
+            <button type="button" class="btn-accent" onclick="decryptMessage()">
+                🔓 رمزگشایی و مشاهده پیام اصلی
+            </button>
+
+            <div id="decryptResult" class="status-box"></div>
+        </section>
+    </div>
+
+    <footer>
+        پیاده‌سازی شده با استاندارد Web Crypto API (بدون ذخیره هیچ‌گونه داده در سرور)
+    </footer>
+</div>
+
+<div id="toast" class="toast">کپی شد!</div>
+
+<script>
+    // تبدیل بایت‌ها به Base64 و برعکس
+    function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+        const binaryString = window.atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    // تولید کلید امن تصادفی 256 بیتی
+    async function generateSecretKey() {
+        const rawKey = window.crypto.getRandomValues(new Uint8Array(32));
+        const base64Key = arrayBufferToBase64(rawKey);
+        document.getElementById('senderKey').value = base64Key;
+        showToast('کلید امن ۲۵۶ بیتی تولید شد!');
+    }
+
+    // تبدیل رشته کلید به CryptoKey قابل استفاده در AES-GCM
+    async function importKeyFromString(keyStr) {
+        const encoder = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.digest('SHA-256', encoder.encode(keyStr.trim()));
+        return await window.crypto.subtle.importKey(
+            'raw',
+            keyMaterial,
+            { name: 'AES-GCM' },
+            false,
+            ['encrypt', 'decrypt']
+        );
+    }
+
+    // رمزنگاری پیام
+    async function encryptMessage() {
+        const keyStr = document.getElementById('senderKey').value;
+        const message = document.getElementById('plainMessage').value;
+
+        if (!keyStr.trim()) {
+            alert('لطفاً ابتدا یک کلید امنیتی تولید یا وارد کنید.');
+            return;
+        }
+        if (!message.trim()) {
+            alert('لطفاً متن پیام را وارد کنید.');
+            return;
+        }
+
+        try {
+            const cryptoKey = await importKeyFromString(keyStr);
+            const iv = window.crypto.getRandomValues(new Uint8Array(12)); // بردار اولیه یکتا
+            const encoder = new TextEncoder();
+            const encryptedBuffer = await window.crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv: iv },
+                cryptoKey,
+                encoder.encode(message)
+            );
+
+            // ترکیب IV و متن رمزنگاری‌شده
+            const payload = arrayBufferToBase64(iv) + '.' + arrayBufferToBase64(encryptedBuffer);
+            document.getElementById('cipherOutput').textContent = payload;
+            
+            // انتقال خودکار پیام رمزشده به بخش گیرنده (شبیه‌سازی ارسال در شبکه)
+            document.getElementById('receiverCipher').value = payload;
+            showToast('پیام رمزنگاری و به گیرنده ارسال شد!');
+        } catch (err) {
+            alert('خطا در رمزنگاری پیام: ' + err.message);
+        }
+    }
+
+    // رمزگشایی پیام
+    async function decryptMessage() {
+        const cipherPayload = document.getElementById('receiverCipher').value.trim();
+        const keyStr = document.getElementById('receiverKey').value;
+        const resultBox = document.getElementById('decryptResult');
+
+        if (!cipherPayload || !keyStr.trim()) {
+            resultBox.className = 'status-box status-error';
+            resultBox.innerHTML = '⚠️ لطفاً هم متن رمزنگاری‌شده و هم کلید کاربر را وارد کنید.';
+            return;
+        }
+
+        try {
+            const parts = cipherPayload.split('.');
+            if (parts.length !== 2) throw new Error('فرمت پیام رمزنگاری‌شده معتبر نیست.');
+
+            const iv = new Uint8Array(base64ToArrayBuffer(parts[0]));
+            const encryptedData = base64ToArrayBuffer(parts[1]);
+            const cryptoKey = await importKeyFromString(keyStr);
+
+            const decryptedBuffer = await window.crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: iv },
+                cryptoKey,
+                encryptedData
+            );
+
+            const decoder = new TextDecoder();
+            const plainText = decoder.decode(decryptedBuffer);
+
+            resultBox.className = 'status-box status-success';
+            resultBox.innerHTML = `
+                <strong>✅ قفل پیام با موفقیت باز شد:</strong>
+                <div class="decrypted-text">${escapeHtml(plainText)}</div>
+            `;
+        } catch (err) {
+            resultBox.className = 'status-box status-error';
+            resultBox.innerHTML = '❌ <strong>دسترسی غیرمجاز!</strong> کلید وارد شده اشتباه است یا پیام دستکاری شده است و امکان باز کردن آن وجود ندارد.';
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function copyText(elementId, msg) {
+        const el = document.getElementById(elementId);
+        if (!el.value) return;
+        navigator.clipboard.writeText(el.value);
+        showToast(msg);
+    }
+
+    function copyCipher() {
+        const text = document.getElementById('cipherOutput').textContent;
+        if (!text || text.includes('هنوز پیامی')) return;
+        navigator.clipboard.writeText(text);
+        showToast('متن رمزنگاری‌شده کپی شد!');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // تولید خودکار یک کلید اولیه هنگام باز شدن صفحه برای تجربه کاربری بهتر
+    window.addEventListener('DOMContentLoaded', generateSecretKey);
+</script>
+
+</body>
+</html>
